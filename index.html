@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Агрообзор · Панель хозяйства</title>
+<meta name="description" content="Интерактивный прототип: хозяйство из Excel, карта и почасовой прогноз.">
+<link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="style.css">
+<script src="xlsx.full.min.js" defer></script><script src="leaflet.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="shell bar">
+    <a class="brand" href="#" aria-label="Агрообзор, начало страницы"><span class="mark" aria-hidden="true">⌖</span> Агрообзор</a>
+    <div class="topright"><span class="edition">ДЕМО · 03</span><button type="button" class="quiet size" id="size" aria-pressed="false" aria-label="Увеличить шрифт" title="Увеличить шрифт">Аа</button></div>
+  </div>
+</header>
+<main class="shell">
+  <section class="intro" aria-labelledby="name">
+    <div class="introcopy">
+      <div class="kicker"><span class="dot"></span> ПАНЕЛЬ ХОЗЯЙСТВА</div>
+      <h1 id="name">Рассвет (демо)</h1>
+      <p>Карта и почасовой прогноз в одной панели.</p>
+    </div>
+    <div class="import">
+      <input id="excel" class="visually-hidden" type="file" accept=".xlsx" aria-describedby="upload-status">
+      <button type="button" class="primary" id="pick"><span aria-hidden="true">↑</span> Загрузить Excel</button>
+      <a class="secondary" href="primer.xlsx" download>Скачать пример <span aria-hidden="true">↓</span></a>
+    </div>
+  </section>
+  <div class="importmeta"><p id="upload-status" role="status">Демонстрационное хозяйство. Таблица обрабатывается в браузере.</p><span id="coords">45,1780° с. ш. · 39,0570° в. д.</span></div>
+  <section class="card overview" aria-labelledby="overview-title">
+    <div class="overviewhead">
+      <div class="overviewtitle"><h2 id="overview-title">Погода <span id="overview-time">в ближайший час</span></h2><span class="badge" id="mode">Тестовые данные</span></div>
+      <button type="button" class="secondary live" id="live" aria-describedby="weather-status">Получить живой прогноз <span aria-hidden="true">↗</span></button>
+    </div>
+    <div class="stats">
+          <div class="stat"><span>Температура</span><strong id="temp">+12°</strong></div>
+          <div class="stat"><span>Ветер</span><strong id="wind">3,2 <small>м/с</small></strong></div>
+          <div class="stat"><span>Осадки</span><strong id="rain">10<small>%</small></strong></div>
+        </div>
+    <div class="overviewfoot"><p class="note" role="status" id="weather-status">Демо-данные. При запросе Open-Meteo получает только координаты.</p><a class="skipforecast" href="#weather-title">Почасовой прогноз <span aria-hidden="true">↓</span></a></div>
+  </section>
+  <div class="grid">
+    <section class="card mapcard" aria-labelledby="map-title">
+      <div class="cardhead"><div><div class="kicker">01 / МЕСТО</div><h2 id="map-title">Карта хозяйства</h2></div><a id="open-map" class="quiet shortcut" target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/?mlat=45.178&amp;mlon=39.057#map=12/45.178/39.057">Открыть <span aria-hidden="true">↗</span></a></div>
+      <div class="mapview" id="mapview">
+        <svg class="scaffold" viewBox="0 0 640 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="640" height="330" fill="#e2ead7"/>
+          <path d="M0 0h176l-9 87-131 30L0 86zm187 0h154l-19 79-150 27zm166 0h168l-52 108-134-34zM23 132l158-35 42 79-135 52L0 219zm176-28 122-17 63 77-146 25zm145-15 119 35-43 84-20-42zm141 36 155 17v71l-201 33zm-60 133 215-32v104H400zm-210-67 181-9 17 74-155 27zM76 246l133-38 38 86-47 36H0v-44z" fill="#cbd9b6" stroke="#edf0de" stroke-width="4"/>
+          <path d="M-55 261c188 21 173-104 342-75S493 89 695 114M110-36c77 115 45 172 149 218s83 116 152 188" fill="none" stroke="#faf6e9" stroke-width="7"/>
+          <path d="M489-20c-43 76-13 107-73 166s-61 111-100 210" fill="none" stroke="#a9c5bf" stroke-width="9"/>
+          <path d="M320 10v310M15 165h610" stroke="#638069" stroke-opacity=".5" stroke-dasharray="4 7"/>
+        </svg>
+        <div class="mapfallback"><span aria-hidden="true">⌖</span><p id="map-status">Загружаем карту OpenStreetMap</p></div>
+        <div id="map-frame" role="region" aria-label="Интерактивная карта OpenStreetMap"></div>
+      </div>
+      <div class="mapfoot"><span>На карте только точка хозяйства</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></div>
+    </section>
+    <section class="card weather" aria-labelledby="weather-title">
+      <div class="cardhead"><div><div class="kicker">02 / ПОГОДА</div><h2 id="weather-title">Почасовой прогноз</h2></div><span class="section-label">72 часа</span></div>
+      <div class="weatherinner">
+        <p class="weather-meta" id="forecast-meta">Пример прогноза · следующий час</p>
+        <div id="days" class="days" role="group" aria-label="Интервал прогноза"></div>
+        <div class="tablebox" tabindex="0" aria-label="Таблица почасового прогноза">
+          <table><thead><tr><th scope="col">Время</th><th scope="col">°C</th><th scope="col">м/с</th><th scope="col">Осадки</th></tr></thead><tbody id="forecast"></tbody></table>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer><span>Интерактивный прототип · 1 хозяйство</span><span>Без спутниковых индексов и рекомендаций по обработке полей</span></footer>
+</main>
+</body></html>
